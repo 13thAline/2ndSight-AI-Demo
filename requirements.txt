@@ -1,0 +1,14 @@
+streamlit
+pandas
+numpy
+Pillow
+opencv-python
+matplotlib
+torch
+torchvision
+rasterio
+geopandas
+google-generativeai
+python-dotenv
+plotly
+pydeck

@@ -1,0 +1,22 @@
+# --- Python & Environment ---
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+
+# --- AI Models & Weights (Heavy Binaries) ---
+# Do not track large .pth or .bin files to keep git fast
+pretrained_models/
+weights/*.pth
+
+# --- Generated Data & Outputs ---
+# These are created when you run the demo
+sample_data/raw/synthetic_satellite.jpg
+data/enhanced/
+data/processed/
+
+# --- VS Code & System ---
+.vscode/
+.DS_Store
+Thumbs.db

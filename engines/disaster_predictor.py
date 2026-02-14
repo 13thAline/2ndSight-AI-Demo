@@ -77,7 +77,7 @@ class DisasterPredictor:
                 'probability': highest_risk[1]['probability']
             },
             'recommendations': self._get_disaster_recommendations(risks, region_name),
-            'early_warning': self._should_issue_warning(risks)
+            'early_warning': bool(self._should_issue_warning(risks)) 
         }
     
     def _calculate_risk_indicators(self, current: np.ndarray, historical: np.ndarray) -> Dict[str, Any]:
@@ -232,10 +232,11 @@ class DisasterPredictor:
             level = "Low"
         
         return {
-            'score': round(score, 2),
-            'level': level,
-            'water_depletion': f"{indicators['water_change_pct']:.1f}%"
-        }
+    'score': round(score, 2),
+    'level': level,
+    'probability': ">60%" if score > 60 else "Moderate" if score > 35 else "Low", # ADD THIS
+    'water_depletion': f"{indicators['water_change_pct']:.1f}%"
+}
     
     def _assess_landslide_risk(self, indicators: Dict[str, Any]) -> Dict[str, Any]:
         """Assess landslide risk"""
@@ -256,9 +257,10 @@ class DisasterPredictor:
         level = "High" if score > 50 else "Moderate" if score > 30 else "Low"
         
         return {
-            'score': round(score, 2),
-            'level': level
-        }
+    'score': round(score, 2),
+    'level': level,
+    'probability': "High" if score > 50 else "Moderate" if score > 30 else "Low" # ADD THIS
+}
     
     def _is_coastal_region(self, region: str) -> bool:
         """Check if region is coastal"""
@@ -489,7 +491,7 @@ class RegionSpecificRecommendations:
 # Demo function
 def demo_disaster_and_recommendations():
     """Demonstrate disaster prediction and recommendations"""
-    from data_pipeline import SatelliteDataPipeline, create_dummy_satellite_data
+    from engines.data_pipeline import SatelliteDataPipeline, create_dummy_satellite_data
     import os
     
     print("\n" + "="*60)

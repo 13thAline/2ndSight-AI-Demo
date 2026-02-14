@@ -8,18 +8,18 @@ import numpy as np
 from datetime import datetime
 from typing import Dict, List, Any
 
-from user_request_handler import UserRequestHandler
-from data_pipeline import SatelliteDataPipeline
-from super_resolution import SuperResolutionEngine
+from utils.user_request_handler import UserRequestHandler
+from engines.data_pipeline import SatelliteDataPipeline
+from engines.super_resolution import SuperResolutionEngine
 from cloud_handler import CloudHandler
-from specific_detectors import (
+from detectors.specific_detectors import (
     DeforestationDetector,
     WaterPollutionDetector,
     MicroplasticsDetector,
     MangroveHealthDetector
 )
-from disaster_predictor import DisasterPredictor, RegionSpecificRecommendations
-from ml_analysis import EnvironmentalAnalyzer
+from engines.disaster_predictor import DisasterPredictor, RegionSpecificRecommendations
+from detectors.ml_analysis import EnvironmentalAnalyzer
 
 
 class EcoSharpComplete:

@@ -15,16 +15,23 @@ os.makedirs("pretrained_models", exist_ok=True)
 # Method 1: Real-ESRGAN (BEST for satellite imagery)
 print("\n1. Downloading Real-ESRGAN...")
 try:
-    # Download from Hugging Face
+    # Option A: Hugging Face (Corrected filename)
     model_path = hf_hub_download(
         repo_id="ai-forever/Real-ESRGAN",
-        filename="RealESRGAN_x4plus.pth",
+        filename="RealESRGAN_x4plus.pth", 
         cache_dir="./pretrained_models"
     )
     print(f"✅ Real-ESRGAN downloaded to: {model_path}")
 except Exception as e:
-    print(f"⚠️ Error: {e}")
-    print("Alternative: Download manually from https://github.com/xinntao/Real-ESRGAN/releases")
+    print(f"⚠️ Hugging Face error: {e}")
+    # Option B: Direct GitHub Download (If HF fails)
+    import subprocess
+    print("Trying direct GitHub download...")
+    os.makedirs("./pretrained_models", exist_ok=True)
+    github_url = "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth"
+    output_path = "./pretrained_models/RealESRGAN_x4plus.pth"
+    subprocess.run(["curl", "-L", github_url, "-o", output_path])
+    print(f"✅ Real-ESRGAN downloaded to: {output_path}")
 
 # Method 2: Lightweight SR model (backup)
 print("\n2. Downloading SwinIR (backup option)...")

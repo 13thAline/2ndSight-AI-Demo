@@ -75,31 +75,42 @@ class SuperResolutionEngine:
             return None  # Bicubic doesn't need model
     
     def _load_realesrgan(self):
-        """Load Real-ESRGAN model (BEST quality)"""
+        """Load Real-ESRGAN model from pretrained_models folder"""
         try:
-            # Define model architecture
+            from basicsr.archs.rrdbnet_arch import RRDBNet
+            from realesrgan import RealESRGANer
+            
+            # Architecture for RealESRGAN_x4plus
             model = RRDBNet(num_in_ch=3, num_out_ch=3, num_feat=64, 
                            num_block=23, num_grow_ch=32, scale=4)
             
-            # Load pre-trained weights
-            model_path = './pretrained_models/RealESRGAN_x4plus.pth'
-            # model_path='/Users/anurag_77y/Downloads/ecogrid/files (1)/pretrained_models/models--ai-forever--Real-ESRGAN'
+            # FIX: Point to the 'pretrained_models' folder using an absolute path
+            script_dir = os.path.dirname(os.path.abspath(__file__))
+            project_root = os.path.dirname(script_dir)
+            model_path = os.path.join(project_root, "pretrained_models", "RealESRGAN_x4plus.pth")
+            
+            print(f"🔍 Searching for weights at: {model_path}")
+            
+            if not os.path.exists(model_path):
+                print(f"⚠️ Weights missing at {model_path}, using fallback")
+                return None
             
             upsampler = RealESRGANer(
                 scale=4,
                 model_path=model_path,
                 model=model,
-                tile=256,  # Process in tiles to save memory
+                tile=256,  # Kept for memory efficiency
                 tile_pad=10,
                 pre_pad=0,
-                half=False  # Use fp32 for stability
+                half=False, # Standard stability
+                device=self.device
             )
             
-            print("✅ Real-ESRGAN loaded successfully")
+            print("✅ AI Engine verified: Real-ESRGAN weights loaded.")
             return upsampler
             
         except Exception as e:
-            print(f"❌ Real-ESRGAN load failed: {e}")
+            print(f"❌ Real-ESRGAN initialization failed: {e}")
             return None
     
     def _load_pytorch_model(self):
@@ -286,14 +297,14 @@ def demo_super_resolution():
     sr_engine = SuperResolutionEngine(model_type='auto', scale=4)
     
     # Load test image
-    from data_pipeline import SatelliteDataPipeline
+    from engines.data_pipeline import SatelliteDataPipeline
     pipeline = SatelliteDataPipeline()
     
     # Create or load test image
     test_path = "./data/processed/low_res_input.jpg"
     if not os.path.exists(test_path):
         print("Creating test data...")
-        from data_pipeline import create_dummy_satellite_data
+        from engines.data_pipeline import create_dummy_satellite_data
         create_dummy_satellite_data()
         img = pipeline.load_local_image("./sample_data/raw/synthetic_satellite.jpg")
         low_res = pipeline.create_low_res_version(img / 255.0, scale_factor=4)
